@@ -1,38 +1,29 @@
+﻿# Customer Intelligence & Marketing Uplift
 
-# Customer Intelligence & Marketing Uplift
+This project segments customers and predicts conversion. Its lookup app uses Streamlit, FastAPI, MySQL, and the existing model registered by `notebooks/experiment.ipynb`.
 
-This project segments customers into five behavioral groups using K-Means clustering. The primary workflow is implemented in `notebooks/experiment.ipynb`.
+## Install
 
-## Project Workflow
+```powershell
+pip install -r requirements.txt
+```
 
-1. Load and explore the customer dataset.
-2. Perform data cleaning and preprocessing.
-3. Exclude `conversion` from clustering features to prevent target leakage.
-4. Apply K-Means clustering to identify five customer segments.
-5. Evaluate clustering performance using:
-   - Silhouette Score
-   - Davies–Bouldin Index
+## Run the app
 
-The resulting segment labels are added to an in-memory copy of the dataset. The original CSV remains unchanged.
+Make sure MySQL is running and the notebook-created `customer_segment.customer_db` table exists. The backend uses the notebook's MLflow tracking database at `notebooks/mlflow.db` and loads `models:/customer_conversion@challenger`.
 
-## Installation & Execution
+Start FastAPI from the project root in one terminal:
 
-1. Create and activate a Python virtual environment.
-2. Install the required dependencies:
+```powershell
+uvicorn backend.main:app --reload
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Start Streamlit from the project root in another terminal:
 
-3. Open `notebooks/experiment.ipynb`.
-4. Execute the notebook cells sequentially.
+```powershell
+streamlit run frontend/app.py
+```
 
-## Technologies
+Open [http://localhost:8501](http://localhost:8501) and search for a customer such as `CUST000001`. The backend recreates the notebook's `preprocessor_sup` using the same data split before calling the registered model. The API also provides `GET /health` and `GET /docs` at port 8000.
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
-- Jupyter Notebook
+The page displays the aggregate `history` value because the current customer table has no transaction-by-transaction history or purchase timestamps.
